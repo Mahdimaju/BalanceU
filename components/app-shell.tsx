@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, useSyncExternalStore, type ReactNode } from "react";
 import {
   BalanceMark,
   CampusIcon,
@@ -70,6 +70,27 @@ interface AppShellProps {
   simulationBusy?: boolean;
 }
 
+const THEME_EVENT = "balanceu-theme-change";
+
+function subscribeTheme(callback: () => void) {
+  window.addEventListener(THEME_EVENT, callback);
+  window.addEventListener("storage", callback);
+  return () => {
+    window.removeEventListener(THEME_EVENT, callback);
+    window.removeEventListener("storage", callback);
+  };
+}
+
+function getThemeSnapshot(): "light" | "dark" {
+  return document.documentElement.getAttribute("data-theme") === "dark"
+    ? "dark"
+    : "light";
+}
+
+function getThemeServerSnapshot(): "light" | "dark" {
+  return "light";
+}
+
 export function AppShell({
   children,
   pageTitle,
@@ -80,27 +101,21 @@ export function AppShell({
 }: AppShellProps) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
-  const [theme, setTheme] = useState<"light" | "dark">("light");
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    const current =
-      document.documentElement.getAttribute("data-theme") === "dark"
-        ? "dark"
-        : "light";
-    setTheme(current);
-    setMounted(true);
-  }, []);
+  const theme = useSyncExternalStore(
+    subscribeTheme,
+    getThemeSnapshot,
+    getThemeServerSnapshot
+  );
 
   const toggleTheme = () => {
     const next = theme === "dark" ? "light" : "dark";
-    setTheme(next);
     document.documentElement.setAttribute("data-theme", next);
     try {
       localStorage.setItem("balanceu-theme", next);
     } catch {
       // ignore storage errors in private mode
     }
+    window.dispatchEvent(new Event(THEME_EVENT));
   };
 
   const pantauItems = NAV_ITEMS.filter((i) => i.group === "pantau");
@@ -284,14 +299,14 @@ export function AppShell({
               color: "var(--text-primary)",
             }}
           >
-            {mounted && theme === "dark" ? (
+            {theme === "dark" ? (
               <SunIcon size={18} />
             ) : (
               <MoonIcon size={18} />
             )}
             {!collapsed && (
               <span>
-                {mounted && theme === "dark" ? "Mode Cerah" : "Mode Malam"}
+                {theme === "dark" ? "Mode Cerah" : "Mode Malam"}
               </span>
             )}
           </button>
@@ -342,7 +357,7 @@ export function AppShell({
                   color: "var(--text-primary)",
                 }}
               >
-                {mounted && theme === "dark" ? (
+                {theme === "dark" ? (
                   <SunIcon size={18} />
                 ) : (
                   <MoonIcon size={18} />

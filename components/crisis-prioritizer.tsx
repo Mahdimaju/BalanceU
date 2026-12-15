@@ -78,13 +78,19 @@ export function CrisisPrioritizer() {
 
   const [modalOpen, setModalOpen] = useState(false);
   const [title, setTitle] = useState("");
-  const [deadline, setDeadline] = useState(defaultDeadline);
+  const [deadline, setDeadline] = useState("");
   const [academicImpact, setAcademicImpact] = useState(4);
   const [financialImpact, setFinancialImpact] = useState(2);
   const [canDelegate, setCanDelegate] = useState(false);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
+
+  const openModal = () => {
+    setDeadline((prev) => prev || defaultDeadline());
+    setFormError(null);
+    setModalOpen(true);
+  };
 
   const titleInputRef = useRef<HTMLInputElement>(null);
   const openBtnRef = useRef<HTMLButtonElement>(null);
@@ -103,16 +109,15 @@ export function CrisisPrioritizer() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [modalOpen]);
 
-  const livePreview = useMemo(
-    () =>
-      scoreAndClassifyTask({
-        academicImpact,
-        financialImpact,
-        canDelegate,
-        deadline,
-      }),
-    [academicImpact, financialImpact, canDelegate, deadline]
-  );
+  const livePreview = useMemo(() => {
+    if (!modalOpen) return null;
+    return scoreAndClassifyTask({
+      academicImpact,
+      financialImpact,
+      canDelegate,
+      deadline,
+    });
+  }, [modalOpen, academicImpact, financialImpact, canDelegate, deadline]);
 
   const grouped = useMemo(() => {
     const tasks = data?.tasks ?? [];
@@ -153,7 +158,9 @@ export function CrisisPrioritizer() {
       setCanDelegate(false);
       setModalOpen(false);
       setStatusNotice(
-        `Tugas ditambahkan ke kelompok "${ACTION_META[livePreview.action].title}".`
+        livePreview
+          ? `Tugas ditambahkan ke kelompok "${ACTION_META[livePreview.action].title}".`
+          : "Tugas berhasil ditambahkan dan dikelompokkan."
       );
       await refresh();
     } catch (err) {
@@ -315,7 +322,7 @@ export function CrisisPrioritizer() {
             <button
               ref={openBtnRef}
               type="button"
-              onClick={() => setModalOpen(true)}
+              onClick={openModal}
               className="btn-primary"
             >
               <PlusIcon size={18} />
@@ -343,7 +350,7 @@ export function CrisisPrioritizer() {
               title="Belum ada tugas bertabrakan yang dimasukkan"
               description="Saat proposal, acara organisasi, dan permintaan klien menumpuk di minggu yang sama, masukkan ke sini agar kamu langsung tahu mana yang harus dikerjakan dulu dan mana yang bisa dinegosiasikan."
               primaryLabel="Masukkan Tugas Krisis Pertama"
-              onPrimary={() => setModalOpen(true)}
+              onPrimary={openModal}
               onLoadSimulation={loadSimulation}
               busy={mutating}
             />
@@ -693,19 +700,21 @@ export function CrisisPrioritizer() {
                   </label>
 
                   {/* Live classification preview */}
-                  <div
-                    className="rounded-xl p-3.5 border space-y-1 text-xs sm:text-sm"
-                    style={{
-                      backgroundColor: ACTION_META[livePreview.action].badgeBg,
-                      color: ACTION_META[livePreview.action].badgeFg,
-                      borderColor: "var(--border-default)",
-                    }}
-                  >
-                    <p className="font-extrabold">
-                      Rekomendasi otomatis: {ACTION_META[livePreview.action].title} (Skor {livePreview.priorityScore}/100)
-                    </p>
-                    <p>{livePreview.reason}</p>
-                  </div>
+                  {livePreview && (
+                    <div
+                      className="rounded-xl p-3.5 border space-y-1 text-xs sm:text-sm"
+                      style={{
+                        backgroundColor: ACTION_META[livePreview.action].badgeBg,
+                        color: ACTION_META[livePreview.action].badgeFg,
+                        borderColor: "var(--border-default)",
+                      }}
+                    >
+                      <p className="font-extrabold">
+                        Rekomendasi otomatis: {ACTION_META[livePreview.action].title} (Skor {livePreview.priorityScore}/100)
+                      </p>
+                      <p>{livePreview.reason}</p>
+                    </div>
+                  )}
 
                   {formError && (
                     <p

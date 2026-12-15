@@ -42,50 +42,58 @@ function interpolate(text: string, values: Record<string, string>): string {
 
 export function NegotiationStudio() {
   const searchParams = useSearchParams();
-  const initialRole = normalizeRole(searchParams.get("role"));
+  const queryRole = normalizeRole(searchParams.get("role"));
 
   const { data: dashData, mutating, resetEmpty } = useDashboard();
 
-  const [activeRole, setActiveRole] = useState<TemplateRole>(initialRole);
+  const [roleOverride, setRoleOverride] = useState<TemplateRole | null>(null);
+  const activeRole = roleOverride ?? queryRole;
+
   const [templates, setTemplates] = useState<NegotiationTemplate[]>([]);
+  const [loadedRole, setLoadedRole] = useState<TemplateRole | null>(null);
   const [selectedId, setSelectedId] = useState<string>("");
-  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [values, setValues] = useState<Record<string, string>>({});
   const [copied, setCopied] = useState(false);
+  const [reloadNonce, setReloadNonce] = useState(0);
 
-  useEffect(() => {
-    const paramRole = searchParams.get("role");
-    if (paramRole) {
-      setActiveRole(normalizeRole(paramRole));
-    }
-  }, [searchParams]);
+  const loading = loadedRole !== activeRole && error === null;
 
-  const fetchTemplates = useCallback(async (role: TemplateRole) => {
-    setLoading(true);
+  const selectRole = useCallback((role: TemplateRole) => {
     setError(null);
-    try {
-      const res = await fetch(`/api/templates?role=${role}`, {
-        cache: "no-store",
-      });
-      if (!res.ok) {
-        throw new Error(`Gagal memuat templat negosiasi (${res.status})`);
-      }
-      const json = (await res.json()) as { templates: NegotiationTemplate[] };
-      setTemplates(json.templates);
-      setSelectedId(json.templates[0]?.id ?? "");
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Gagal memuat templat pesan."
-      );
-    } finally {
-      setLoading(false);
-    }
+    setRoleOverride(role);
   }, []);
 
   useEffect(() => {
-    void fetchTemplates(activeRole);
-  }, [activeRole, fetchTemplates]);
+    let cancelled = false;
+    fetch(`/api/templates?role=${activeRole}`, { cache: "no-store" })
+      .then(async (res) => {
+        if (!res.ok) {
+          throw new Error(`Gagal memuat templat negosiasi (${res.status})`);
+        }
+        return (await res.json()) as { templates: NegotiationTemplate[] };
+      })
+      .then((json) => {
+        if (!cancelled) {
+          setTemplates(json.templates);
+          setSelectedId(json.templates[0]?.id ?? "");
+          setLoadedRole(activeRole);
+          setError(null);
+        }
+      })
+      .catch((err: unknown) => {
+        if (!cancelled) {
+          setError(
+            err instanceof Error ? err.message : "Gagal memuat templat pesan."
+          );
+          setLoadedRole(activeRole);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeRole, reloadNonce]);
 
   const currentTemplate = useMemo(
     () => templates.find((t) => t.id === selectedId) ?? templates[0] ?? null,
@@ -106,11 +114,11 @@ export function NegotiationStudio() {
     if (e.key === "ArrowRight") {
       e.preventDefault();
       const next = ROLE_TABS[(idx + 1) % ROLE_TABS.length];
-      setActiveRole(next.id);
+      selectRole(next.id);
     } else if (e.key === "ArrowLeft") {
       e.preventDefault();
       const prev = ROLE_TABS[(idx - 1 + ROLE_TABS.length) % ROLE_TABS.length];
-      setActiveRole(prev.id);
+      selectRole(prev.id);
     }
   };
 
@@ -167,7 +175,7 @@ export function NegotiationStudio() {
               aria-selected={selected}
               aria-controls="templates-tabpanel"
               tabIndex={selected ? 0 : -1}
-              onClick={() => setActiveRole(tab.id)}
+              onClick={() => selectRole(tab.id)}
               onKeyDown={(e) => handleTabKeyDown(e, idx)}
               className="min-h-[56px] rounded-xl px-4 py-3 text-left border transition-colors"
               style={{
@@ -208,7 +216,11 @@ export function NegotiationStudio() {
         {!loading && error && (
           <ErrorPanel
             message={error}
-            onRetry={() => void fetchTemplates(activeRole)}
+            onRetry={() => {
+              setError(null);
+              setLoadedRole(null);
+              setReloadNonce((n) => n + 1);
+            }}
           />
         )}
 

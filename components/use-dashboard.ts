@@ -9,14 +9,18 @@ export function useDashboard() {
   const [error, setError] = useState<string | null>(null);
   const [mutating, setMutating] = useState(false);
 
+  const fetchSummary = useCallback(async () => {
+    const res = await fetch("/api/dashboard/summary", { cache: "no-store" });
+    if (!res.ok) {
+      throw new Error(`Gagal memuat ringkasan (${res.status})`);
+    }
+    return (await res.json()) as DashboardSummary;
+  }, []);
+
   const refresh = useCallback(async () => {
     setError(null);
     try {
-      const res = await fetch("/api/dashboard/summary", { cache: "no-store" });
-      if (!res.ok) {
-        throw new Error(`Gagal memuat ringkasan (${res.status})`);
-      }
-      const json = (await res.json()) as DashboardSummary;
+      const json = await fetchSummary();
       setData(json);
     } catch (err) {
       setError(
@@ -27,11 +31,34 @@ export function useDashboard() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [fetchSummary]);
 
   useEffect(() => {
-    void refresh();
-  }, [refresh]);
+    let cancelled = false;
+    fetchSummary()
+      .then((json) => {
+        if (!cancelled) {
+          setData(json);
+          setError(null);
+        }
+      })
+      .catch((err: unknown) => {
+        if (!cancelled) {
+          setError(
+            err instanceof Error
+              ? err.message
+              : "Tidak dapat terhubung ke server BalanceU."
+          );
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [fetchSummary]);
 
   const loadSimulation = useCallback(async () => {
     setMutating(true);
