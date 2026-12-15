@@ -1,26 +1,296 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --bg-base: #fffbf5;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f6efe6;
+  --bg-hero-wash: linear-gradient(135deg, #fff2e3 0%, #fffbf5 65%, #eefaf7 100%);
+  --text-primary: #18161c;
+  --text-muted: #595360;
+  --border-default: #ded3c4;
+  --border-strong: #85786a;
+
+  /* Core 1: Vitality Coral (energizing primary CTA & focal action) */
+  --accent-primary: #c2410c;
+  --accent-primary-hover: #9a3412;
+  --accent-primary-fg: #ffffff;
+  --accent-primary-soft: #ffedd5;
+  --accent-primary-soft-fg: #9a3412;
+
+  /* Core 2: Grounded Teal (recovery, stability, safe capacity) */
+  --accent-teal: #0f766e;
+  --accent-teal-soft: #ccfbf1;
+  --accent-teal-soft-fg: #115e59;
+
+  /* Accent: Sunburst Amber (watch zone & focus spark) */
+  --accent-amber: #b45309;
+  --accent-amber-soft: #fef3c7;
+  --accent-amber-soft-fg: #92400e;
+
+  /* Semantic Critical State (only shown on Burnout / destructive actions) */
+  --status-critical: #b91c1c;
+  --status-critical-soft: #fee2e2;
+  --status-critical-soft-fg: #991b1b;
+
+  --shadow-elevated: 0 10px 28px -12px rgba(24, 22, 28, 0.14);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-base: #121116;
+  --bg-surface: #1b1922;
+  --bg-subtle: #262330;
+  --bg-hero-wash: linear-gradient(135deg, #271b18 0%, #1b1922 65%, #142525 100%);
+  --text-primary: #faf7f2;
+  --text-muted: #b5aebd;
+  --border-default: #353142;
+  --border-strong: #756d85;
+
+  --accent-primary: #fb923c;
+  --accent-primary-hover: #fdba74;
+  --accent-primary-fg: #121116;
+  --accent-primary-soft: #3a2114;
+  --accent-primary-soft-fg: #fdba74;
+
+  --accent-teal: #2dd4bf;
+  --accent-teal-soft: #13312e;
+  --accent-teal-soft-fg: #5eead4;
+
+  --accent-amber: #fbbf24;
+  --accent-amber-soft: #38260e;
+  --accent-amber-soft-fg: #fcd34d;
+
+  --status-critical: #f87171;
+  --status-critical-soft: #3b151b;
+  --status-critical-soft-fg: #fca5a5;
+
+  --shadow-elevated: 0 14px 32px -12px rgba(0, 0, 0, 0.55);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--bg-base);
+  --color-foreground: var(--text-primary);
+  --font-sans: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    background-color: var(--bg-base);
+    color: var(--text-primary);
+    font-family: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--bg-base);
+    color: var(--text-primary);
+    line-height: 1.6;
+    overflow-x: clip;
+  }
+
+  /* R-39: Pointer cursor set once in base layer after preflight */
+  a[href],
+  button,
+  summary,
+  select,
+  label[for],
+  label:has(> input[type="checkbox"], > input[type="radio"]),
+  [role="button"],
+  [role="link"],
+  [role="tab"],
+  [role="menuitem"],
+  [role="option"],
+  [role="switch"],
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="file"],
+  input[type="submit"],
+  input[type="button"],
+  input[type="reset"],
+  input[type="range"] {
+    cursor: pointer;
+  }
+
+  :disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  /* R-32: High-contrast visible focus indicator in both themes */
+  :focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.skip-link {
+  position: fixed;
+  top: -80px;
+  left: 16px;
+  z-index: 100;
+  background: var(--accent-primary);
+  color: var(--accent-primary-fg);
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-weight: 700;
+  transition: top 140ms ease;
+}
+
+.skip-link:focus {
+  top: 16px;
+}
+
+.surface-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: 14px;
+}
+
+.hero-sunrise-card {
+  background: var(--bg-hero-wash);
+  border: 1px solid var(--border-default);
+  border-radius: 16px;
+  box-shadow: var(--shadow-elevated);
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 10px;
+  background-color: var(--accent-primary);
+  color: var(--accent-primary-fg);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  transition: background-color 150ms ease, transform 120ms ease;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--accent-primary-hover);
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn-primary:disabled {
+  opacity: 0.55;
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background-color: var(--bg-subtle);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  border-color: var(--accent-primary);
+}
+
+.btn-secondary:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.field-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  font-size: 0.9375rem;
+  transition: border-color 140ms ease;
+}
+
+.field-input:focus {
+  border-color: var(--accent-primary);
+}
+
+/* Custom range slider for touch & desktop ergonomics */
+input[type="range"].energy-range {
+  accent-color: var(--accent-primary);
+  height: 28px;
+}
+
+/* Fluid heading scale (antislop-layoutmobile: scales smoothly phone -> desktop) */
+.page-title {
+  font-size: clamp(1.4rem, 1.15rem + 1.1vw, 1.85rem);
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.metric-display {
+  font-size: clamp(1.85rem, 1.45rem + 1.8vw, 2.5rem);
+  line-height: 1.05;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.gauge-arc {
+  transition: stroke-dashoffset 450ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal-panel {
+  animation: panelFade 240ms ease-out both;
+}
+
+@keyframes panelFade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .gauge-arc,
+  .btn-primary,
+  .btn-secondary,
+  .skip-link {
+    transition: none;
+  }
+  .reveal-panel {
+    animation: none;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+  .print-sheet {
+    border: 1px solid #cccccc !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    color: #111111 !important;
+    break-inside: avoid;
+  }
 }
