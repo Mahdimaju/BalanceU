@@ -160,7 +160,7 @@ export function TradeoffSimulator() {
             {/* Left Panel: Monthly Budget & Income Inputs (5 cols) */}
             <section
               aria-labelledby="budget-heading"
-              className="lg:col-span-5 surface-card p-5 sm:p-6 space-y-5"
+              className="lg:col-span-5 min-w-0 surface-card p-5 sm:p-6 space-y-5"
             >
               <div>
                 <h2 id="budget-heading" className="text-lg font-extrabold">
@@ -267,7 +267,7 @@ export function TradeoffSimulator() {
             </section>
 
             {/* Right Panel: Live Interactive Tradeoff Simulation (7 cols) */}
-            <div className="lg:col-span-7 space-y-6">
+            <div className="lg:col-span-7 min-w-0 space-y-6">
               {/* Two Big Focal Simulation Results */}
               <section
                 aria-labelledby="sim-result-heading"
@@ -311,7 +311,7 @@ export function TradeoffSimulator() {
                     <p className="text-xs font-bold" style={{ color: "var(--text-muted)" }}>
                       Dampak Finansial
                     </p>
-                    <p className="metric-display">
+                    <p className="text-2xl sm:text-3xl font-extrabold tracking-tight tabular-nums whitespace-nowrap">
                       {tradeoff.incomeDelta === 0
                         ? "Rp 0"
                         : formatRupiah(tradeoff.incomeDelta)}
@@ -345,7 +345,7 @@ export function TradeoffSimulator() {
                       Waktu & Tidur Kembali
                     </p>
                     <p
-                      className="metric-display"
+                      className="text-2xl sm:text-3xl font-extrabold tracking-tight tabular-nums whitespace-nowrap"
                       style={{ color: "var(--accent-teal)" }}
                     >
                       +{tradeoff.reclaimedHoursPerWeek} jam

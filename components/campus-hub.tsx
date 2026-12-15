@@ -157,7 +157,7 @@ export function CampusHub() {
           <div className="no-print grid gap-6 lg:grid-cols-12 items-start">
             <section
               aria-labelledby="counseling-heading"
-              className="lg:col-span-6 hero-sunrise-card p-5 sm:p-6 space-y-4"
+              className="lg:col-span-6 min-w-0 hero-sunrise-card p-5 sm:p-6 space-y-4"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
@@ -224,7 +224,7 @@ export function CampusHub() {
 
             <section
               aria-labelledby="ukt-heading"
-              className="lg:col-span-6 surface-card p-5 sm:p-6 space-y-4"
+              className="lg:col-span-6 min-w-0 surface-card p-5 sm:p-6 space-y-4"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 id="ukt-heading" className="text-lg font-extrabold">

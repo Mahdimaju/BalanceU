@@ -107,7 +107,7 @@ export function SleepStressChart({ trend }: SleepStressChartProps) {
           height={height}
           role="img"
           aria-label="Grafik tren jam tidur dan tingkat stres selama 7 hari terakhir"
-          className="w-full min-w-[320px] h-auto"
+          className="w-full h-auto block"
         >
           {/* Horizontal guides */}
           {[0, 5, 10].map((val) => (

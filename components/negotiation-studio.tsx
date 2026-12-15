@@ -227,7 +227,7 @@ export function NegotiationStudio() {
         {!loading && !error && currentTemplate && (
           <div className="grid gap-6 lg:grid-cols-12 items-start">
             {/* Left column: Scenario list + variable fields */}
-            <div className="lg:col-span-5 space-y-5">
+            <div className="lg:col-span-5 min-w-0 space-y-5">
               <section className="surface-card p-5 space-y-3">
                 <h2 className="text-base font-extrabold">Pilih Skenario</h2>
                 <div className="space-y-2">
@@ -314,7 +314,7 @@ export function NegotiationStudio() {
             {/* Right column: Live Interactive Preview Studio */}
             <section
               aria-labelledby="preview-heading"
-              className="lg:col-span-7 hero-sunrise-card p-5 sm:p-6 space-y-4 lg:sticky lg:top-24"
+              className="lg:col-span-7 min-w-0 hero-sunrise-card p-5 sm:p-6 space-y-4 lg:sticky lg:top-6"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>

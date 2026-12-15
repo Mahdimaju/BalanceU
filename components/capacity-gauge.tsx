@@ -64,19 +64,25 @@ export function CapacityGauge({ breakdown, status }: CapacityGaugeProps) {
         )}
       </div>
 
-      <div className="grid gap-6 sm:grid-cols-[230px_1fr] items-center">
+      <div className="grid gap-6 sm:grid-cols-[236px_1fr] items-center">
         <div className="flex flex-col items-center">
+          <p
+            className="text-[11px] font-bold mb-1"
+            style={{ color: "var(--text-muted)" }}
+          >
+            Batas aman 45 jam/minggu
+          </p>
           <svg
-            viewBox="0 0 220 132"
-            width="220"
-            height="132"
+            viewBox="0 0 240 144"
+            width="240"
+            height="144"
             role="img"
             aria-label={`Kapasitas mingguan ${breakdown.total} dari 45 jam batas aman, status ${status.label}`}
-            className="w-full max-w-[220px] h-auto"
+            className="w-full max-w-[236px] h-auto"
           >
             {/* Background semi-circle track */}
             <path
-              d="M 18 112 A 92 92 0 0 1 202 112"
+              d="M 28 118 A 92 92 0 0 1 212 118"
               fill="none"
               stroke="var(--border-default)"
               strokeWidth="16"
@@ -84,7 +90,7 @@ export function CapacityGauge({ breakdown, status }: CapacityGaugeProps) {
             />
             {/* Active load arc */}
             <path
-              d="M 18 112 A 92 92 0 0 1 202 112"
+              d="M 28 118 A 92 92 0 0 1 212 118"
               fill="none"
               stroke={zoneVisual.stroke}
               strokeWidth="16"
@@ -93,31 +99,34 @@ export function CapacityGauge({ breakdown, status }: CapacityGaugeProps) {
               strokeDashoffset={offset}
               className="gauge-arc"
             />
-            {/* 45h safe threshold tick */}
+            {/* Center metric cleanly inside the arc */}
             <text
-              x="16"
-              y="128"
-              fontSize="10"
+              x="120"
+              y="108"
+              textAnchor="middle"
+              fontSize="40"
+              fontWeight="800"
+              fill="var(--text-primary)"
+              style={{ fontVariantNumeric: "tabular-nums" }}
+            >
+              {breakdown.total}
+            </text>
+            {/* Outer scale ticks placed cleanly below arc endpoints */}
+            <text
+              x="28"
+              y="140"
+              textAnchor="middle"
+              fontSize="11"
               fontWeight="600"
               fill="var(--text-muted)"
             >
               0j
             </text>
             <text
-              x="110"
-              y="14"
+              x="212"
+              y="140"
               textAnchor="middle"
-              fontSize="10"
-              fontWeight="700"
-              fill="var(--text-muted)"
-            >
-              Batas aman 45j
-            </text>
-            <text
-              x="204"
-              y="128"
-              textAnchor="end"
-              fontSize="10"
+              fontSize="11"
               fontWeight="600"
               fill="var(--text-muted)"
             >
@@ -125,15 +134,17 @@ export function CapacityGauge({ breakdown, status }: CapacityGaugeProps) {
             </text>
           </svg>
 
-          <div className="-mt-12 text-center">
-            <p className="metric-display">{breakdown.total}</p>
-            <p className="text-xs font-semibold mt-1" style={{ color: "var(--text-muted)" }}>
-              dari 45 jam/minggu (batas aman)
-            </p>
-          </div>
+          <p
+            className="metric-display sr-only"
+          >
+            {breakdown.total}
+          </p>
+          <p className="text-xs font-semibold text-center mt-1" style={{ color: "var(--text-muted)" }}>
+            jam terpakai dari 45 jam batas aman
+          </p>
         </div>
 
-        <div className="space-y-3">
+        <div className="space-y-3 min-w-0">
           <h2 className="text-lg sm:text-xl font-extrabold leading-snug">
             {status.headline}
           </h2>

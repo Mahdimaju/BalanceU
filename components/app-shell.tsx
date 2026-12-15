@@ -316,7 +316,7 @@ export function AppShell({
       {/* Main Column */}
       <div className="flex-1 min-w-0 flex flex-col">
         <header
-          className="no-print sticky top-0 z-30 border-b px-4 md:px-8 py-3.5"
+          className="no-print border-b px-4 md:px-8 py-3.5"
           style={{
             backgroundColor: "var(--bg-surface)",
             borderColor: "var(--border-default)",
